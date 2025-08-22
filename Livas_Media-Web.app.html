@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Livas MediaHub — Real Titles</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg:#0b0b12;
+      --surface:#151527;
+      --surface-light:#1e1e35;
+      --text:#f0f0f8;
+      --text-muted:#a0a0c0;
+      --primary:#8b5cf6;
+      --secondary:#ec4899;
+      --accent:#facc15;
+      --gradient:linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+    
+    /* Enhanced Navbar */
+    nav { position:sticky; top:0; background:var(--surface); padding:0; z-index:100; 
+          box-shadow: 0 4px 20px rgba(0,0,0,0.25); }
+    .nav-container { display:flex; align-items:center; justify-content: space-between; padding:0 20px; max-width:1400px; margin:0 auto; }
+    .nav-brand { display:flex; align-items:center; gap:12px; padding:15px 0; }
+    .nav-brand i { font-size:24px; background:var(--gradient); -webkit-background-clip:text; color:transparent; }
+    .nav-brand span { font-weight:800; font-size:20px; background:var(--gradient); -webkit-background-clip:text; color:transparent; }
+    .nav-menu { display:flex; align-items:center; gap:5px; }
+    .nav-menu a { color:var(--text); text-decoration:none; padding:16px 18px; transition:all 0.2s; 
+                 border-bottom:3px solid transparent; }
+    .nav-menu a:hover { background:rgba(255,255,255,0.05); border-bottom:3px solid var(--primary); }
+    .nav-menu a.active { background:rgba(255,255,255,0.08); border-bottom:3px solid var(--accent); }
+    .nav-actions { display:flex; align-items:center; gap:15px; }
+    .search-box { position:relative; }
+    .search-box input { padding:10px 15px 10px 40px; border-radius:20px; border:none;
+                        background:var(--surface-light); color:var(--text); width:250px; }
+    .search-box i { position:absolute; left:15px; top:50%; transform:translateY(-50%); color:var(--text-muted); }
+    .user-info { display:flex; align-items:center; gap:10px; }
+    #userEmail { font-weight:700; color:#c084fc; }
+    .user-avatar { width:36px; height:36px; border-radius:50%; background:var(--gradient); 
+                  display:flex; align-items:center; justify-content:center; font-weight:bold; }
+    #logoutBtn { background:none; border:none; color:var(--text-muted); cursor:pointer; padding:8px; 
+                border-radius:6px; transition:all 0.2s; }
+    #logoutBtn:hover { color:var(--text); background:rgba(255,255,255,0.1); }
+    
+    /* Mobile menu button */
+    .mobile-menu-btn { display:none; background:none; border:none; color:var(--text); font-size:24px; cursor:pointer; }
+    
+    .hero { display:flex; justify-content:space-between; align-items:center;
+            padding:40px 20px; background:var(--gradient); color:#000; }
+    .hero h1 { margin:0 0 6px; }
+    
+    /* Filters Section */
+    .filters { padding:15px 20px; background:var(--surface-light); display:flex; gap:15px; flex-wrap:wrap; }
+    .filter-group { display:flex; align-items:center; gap:8px; }
+    .filter-group label { font-size:14px; color:var(--text-muted); }
+    .filter-group select, .filter-group input { padding:8px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.1);
+              background:var(--surface); color:var(--text); }
+    
+    .section-title { padding:20px; font-size:24px; font-weight:700; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+            gap:18px; padding:0 20px 30px; }
+    .card { background:var(--surface); border-radius:14px; overflow:hidden;
+            box-shadow:0 10px 30px rgba(0,0,0,.35); transition:transform .15s ease; }
+    .card:hover { transform: translateY(-3px); }
+    .poster { height:300px; display:flex; align-items:center; justify-content:center; 
+               font-size:88px; font-weight:900; color:white; }
+    .content { padding:12px 12px 16px; }
+    .title { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .meta { opacity:.8; font-size:12px; margin-top:4px; }
+    .actions a { display:inline-block; margin-top:10px; padding:8px 12px; border-radius:10px;
+                 text-decoration:none; background:var(--gradient); color:#000; font-weight:700; }
+    
+    /* Login Screen */
+    #login-screen { display:flex; align-items:center; justify-content:center;
+                     min-height:100vh; background:var(--bg); color:var(--text); padding:20px; }
+    #login-box { background:var(--surface); padding:30px; border-radius:18px; width:100%; max-width:380px;
+                  box-shadow:0 0 40px rgba(124,58,237,0.3); }
+    #login-box input { padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.15);
+                        background:#0f0f1f; color:var(--text); margin-bottom:12px; width:100%; }
+    #login-box button { padding:12px; border:none; border-radius:10px; background:var(--gradient);
+                         color:#0b0b12; font-weight:700; cursor:pointer; width:100%; transition:all 0.2s; }
+    #login-box button:hover { opacity:0.9; transform:translateY(-2px); }
+    
+    .about-card { background:var(--surface); margin:0 20px 30px; border-radius:14px; padding:18px; }
+    
+    /* Footer */
+    footer { background:var(--surface); padding:40px 20px; margin-top:40px; }
+    .footer-content { max-width:1400px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:30px; }
+    .footer-logo { font-size:24px; font-weight:800; background:var(--gradient); -webkit-background-clip:text; color:transparent; margin-bottom:15px; }
+    .footer-description { color:var(--text-muted); line-height:1.6; margin-bottom:20px; }
+    .footer-heading { font-size:18px; font-weight:700; margin-bottom:20px; color:var(--text); }
+    .footer-links { list-style:none; padding:0; margin:0; }
+    .footer-links li { margin-bottom:12px; }
+    .footer-links a { color:var(--text-muted); text-decoration:none; transition:color 0.2s; }
+    .footer-links a:hover { color:var(--text); }
+    .social-links { display:flex; gap:15px; margin-top:15px; }
+    .social-links a { color:var(--text-muted); font-size:20px; transition:color 0.2s; }
+    .social-links a:hover { color:var(--text); }
+    .footer-bottom { text-align:center; padding-top:30px; margin-top:30px; border-top:1px solid rgba(255,255,255,0.1); color:var(--text-muted); }
+    
+    /* Responsive Design */
+    @media (max-width: 900px) {
+      .nav-menu { display:none; position:absolute; top:100%; left:0; right:0; background:var(--surface); 
+                 flex-direction:column; padding:10px 0; box-shadow:0 10px 20px rgba(0,0,0,0.2); }
+      .nav-menu.active { display:flex; }
+      .nav-menu a { width:100%; padding:15px 20px; border-bottom:none; border-left:3px solid transparent; }
+      .nav-menu a:hover { border-bottom:none; border-left:3px solid var(--primary); }
+      .mobile-menu-btn { display:block; }
+      .search-box input { width:180px; }
+    }
+    
+    @media (max-width: 600px) {
+      .nav-container { flex-wrap:wrap; }
+      .search-box { order:3; width:100%; margin-top:10px; }
+      .search-box input { width:100%; }
+      .hero { flex-direction:column; text-align:center; }
+      .filters { flex-direction:column; align-items:stretch; }
+      .filter-group { flex-direction:column; align-items:stretch; }
+      .filter-group select, .filter-group input { width:100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div id="login-box">
+    <h2 style="text-align:center; margin-bottom:20px; background: var(--gradient); -webkit-background-clip:text; color:transparent;">
+      <i class="fas fa-play-circle"></i> Livas_MediaHub
+    </h2>
+    <input id="emailInput" type="email" placeholder="Email"/>
+    <input id="passwordInput" type="password" placeholder="Password"/>
+    <button id="loginBtn"><i class="fas fa-sign-in-alt"></i> Login / Register</button>
+    <p style="font-size:12px; margin-top:10px; text-align:center;">Demo Login: demo@livas.com / demo123</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+
+  <nav>
+    <div class="nav-container">
+      <div class="nav-brand">
+        <i class="fas fa-play-circle"></i>
+        <span>Livas MediaHub</span>
+      </div>
+      
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fas fa-bars"></i>
+      </button>
+      
+      <div class="nav-menu" id="navMenu">
+        <a href="#movies" class="active"><i class="fas fa-film"></i> Movies</a>
+        <a href="#purchases"><i class="fas fa-shopping-bag"></i> My Purchases</a>
+        <a href="#about"><i class="fas fa-info-circle"></i> About</a>
+      </div>
+      
+      <div class="nav-actions">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Search movies...">
+        </div>
+        
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar"></div>
+          <span id="userEmail"></span>
+          <button id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <h1>Livas_MediaHub – A Showcase of Innovation in Entertainment</h1>
+      <p>Dive into few hand-picked movies with Livas_MediaHub — <strong>where cinema meets creativity</strong>. Presented by Team Tangram, our platform combines stunning visuals, smart search, and smooth navigation to give you a next-gen entertainment experience.</p>
+    </div>
+    <div>
+      <i class="fas fa-play-circle" style="font-size: 80px;"></i>
+    </div>
+  </section>
+
+  <!-- Filters Section -->
+  <div class="filters">
+    <div class="filter-group">
+      <label for="yearFilter"><i class="fas fa-calendar"></i> Year:</label>
+      <select id="yearFilter">
+        <option value="">All Years</option>
+        <!-- Will be populated by JavaScript -->
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label for="ratingFilter"><i class="fas fa-star"></i> Rating:</label>
+      <select id="ratingFilter">
+        <option value="">All Ratings</option>
+        <option value="G">G</option>
+        <option value="PG">PG</option>
+        <option value="PG-13">PG-13</option>
+        <option value="R">R</option>
+        <option value="NC-17">NC-17</option>
+        <option value="TV-MA">TV-MA</option>
+        <option value="TV-14">TV-14</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label for="sortFilter"><i class="fas fa-sort"></i> Sort By:</label>
+      <select id="sortFilter">
+        <option value="title">Title (A-Z)</option>
+        <option value="title-desc">Title (Z-A)</option>
+        <option value="year">Year (Oldest First)</option>
+        <option value="year-desc">Year (Newest First)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section-title" id="movies">
+    <i class="fas fa-film"></i> Movies
+  </div>
+  <div class="grid" id="movieGrid"></div>
+
+  <!-- PURCHASES SECTION -->
+  <div class="section-title" id="purchases">
+    <i class="fas fa-shopping-bag"></i> My Purchases (<span id="purchaseCount">0</span>)
+  </div>
+  <div class="grid" id="purchaseGrid"></div>
+
+  <!-- ABOUT -->
+  <div class="section-title" id="about">
+    <i class="fas fa-info-circle"></i> About
+  </div>
+  <div class="about-card">
+    <p><strong>Livas MediaHub</strong> is presented by <strong>Team Tangram</strong>, guided by mentor <strong>Pavan</strong>.</p>
+    <p>Team members: <strong>Lokesh</strong>, <strong>Imran</strong>, <strong>Vinay</strong>, <strong>Akshay</strong>, <strong>Supriya</strong>.</p>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-content">
+      <div>
+        <div class="footer-logo">Livas MediaHub</div>
+        <p class="footer-description">Your premier destination for quality entertainment. Discover, purchase, and enjoy a vast collection of movies.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-linkedin"></i></a>
+        </div>
+      </div>
+      
+      <div>
+        <h3 class="footer-heading">Quick Links</h3>
+        <ul class="footer-links">
+          <li><a href="#movies"><i class="fas fa-film"></i> Movies</a></li>
+          <li><a href="#purchases"><i class="fas fa-shopping-bag"></i> My Purchases</a></li>
+          <li><a href="#about"><i class="fas fa-info-circle"></i> About Us</a></li>
+          <li><a href="#"><i class="fas fa-question-circle"></i> FAQ</a></li>
+        </ul>
+      </div>
+      
+      <div>
+        <h3 class="footer-heading">Contact Us</h3>
+        <ul class="footer-links">
+          <li><i class="fas fa-map-marker-alt"></i> 123 Media Street, Film City</li>
+          <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+          <li><i class="fas fa-envelope"></i> support@livasmediahub.com</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2023 Livas MediaHub. All rights reserved. | Designed by Team Tangram</p>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // ========= REAL MOVIES FROM SQL (first 200 entries) =========
+  const MOVIES = [{"show_id": "s2", "title": "Coach civil during", "release_year": 2001, "rating": "TV-14"}, {"show_id": "s3", "title": "Region church person", "release_year": 2018, "rating": "NC-17"}, {"show_id": "s4", "title": "Kind", "release_year": 2020, "rating": "TV-MA"}, {"show_id": "s5", "title": "Firm drop", "release_year": 1988, "rating": "PG-13"}, {"show_id": "s6", "title": "Week surface", "release_year": 2003, "rating": "PG"}, {"show_id": "s10", "title": "Pattern pattern choice", "release_year": 2021, "rating": "NC-17"}, {"show_id": "s11", "title": "Debate", "release_year": 2011, "rating": "PG"}, {"show_id": "s15", "title": "Point through thing", "release_year": 2008, "rating": "TV-MA"}, {"show_id": "s16", "title": "Color although various", "release_year": 2006, "rating": "NC-17"}, {"show_id": "s19", "title": "North peace", "release_year": 1998, "rating": "TV-14"}, {"show_id": "s22", "title": "Part music", "release_year": 2023, "rating": "PG"}, {"show_id": "s23", "title": "Air local", "release_year": 1997, "rating": "PG-13"}, {"show_id": "s27", "title": "Television pressure ago computer", "release_year": 1986, "rating": "NC-17"}, {"show_id": "s28", "title": "First change", "release_year": 1992, "rating": "R"}, {"show_id": "s30", "title": "Sea modern", "release_year": 1995, "rating": "G"}, {"show_id": "s31", "title": "Technology", "release_year": 2002, "rating": "PG"}, {"show_id": "s33", "title": "These child", "release_year": 2008, "rating": "TV-MA"}, {"show_id": "s35", "title": "Become speak", "release_year": 1999, "rating": "PG"}, {"show_id": "s37", "title": "Energy ready outside", "release_year": 1992, "rating": "TV-14"}, {"show_id": "s45", "title": "Drive she", "release_year": 1991, "rating": "R"}, {"show_id": "s46", "title": "Trip expert", "release_year": 2003, "rating": "R"}, {"show_id": "s47", "title": "Box true enjoy where", "release_year": 1999, "rating": "R"}, {"show_id": "s48", "title": "Story action", "release_year": 2022, "rating": "G"}, {"show_id": "s50", "title": "Think society west", "release_year": 2012, "rating": "G"}, {"show_id": "s51", "title": "Road cause entire us", "release_year": 1984, "rating": "PG-13"}, {"show_id": "s52", "title": "Brother", "release_year": 2021, "rating": "G"}, {"show_id": "s53", "title": "Deep soon need course", "release_year": 2025, "rating": "PG"}, {"show_id": "s54", "title": "Phone magazine", "release_year": 2023, "rating": "G"}, {"show_id": "s56", "title": "Early story", "release_year": 2002, "rating": "TV-MA"}, {"show_id": "s57", "title": "Step daughter to mind", "release_year": 2013, "rating": "TV-MA"}, {"show_id": "s59", "title": "Call too traditional", "release_year": 1996, "rating": "PG"}, {"show_id": "s61", "title": "Name push growth", "release_year": 2003, "rating": "TV-14"}, {"show_id": "s64", "title": "Or man civil", "release_year": 1990, "rating": "PG"}, {"show_id": "s67", "title": "Loss may action", "release_year": 1999, "rating": "NC-17"}, {"show_id": "s69", "title": "Dog again", "release_year": 2023, "rating": "TV-14"}, {"show_id": "s70", "title": "Together throw", "release_year": 1995, "rating": "TV-MA"}, {"show_id": "s71", "title": "Policy impact", "release_year": 1995, "rating": "TV-14"}, {"show_id": "s78", "title": "Adult role if", "release_year": 2001, "rating": "PG"}, {"show_id": "s79", "title": "Budget third leg", "release_year": 1996, "rating": "NC-17"}, {"show_id": "s81", "title": "Create science", "release_year": 1985, "rating": "NC-17"}, {"show_id": "s83", "title": "Low onto", "release_year": 2010, "rating": "R"}, {"show_id": "s85", "title": "Mind ask specific form", "release_year": 2015, "rating": "G"}, {"show_id": "s86", "title": "Though list leave", "release_year": 2011, "rating": "PG"}, {"show_id": "s91", "title": "Cell several list", "release_year": 2015, "rating": "TV-MA"}, {"show_id": "s92", "title": "Film professional", "release_year": 2008, "rating": "NC-17"}, {"show_id": "s101", "title": "Future already participant nor", "release_year": 1986, "rating": "TV-14"}, {"show_id": "s106", "title": "Leg news example", "release_year": 2017, "rating": "NC-17"}, {"show_id": "s108", "title": "Above full information", "release_year": 2006, "rating": "R"}, {"show_id": "s111", "title": "Dream evening", "release_year": 2025, "rating": "R"}, {"show_id": "s113", "title": "Truth its effort", "release_year": 1980, "rating": "PG"}, {"show_id": "s114", "title": "Live win", "release_year": 2018, "rating": "G"}, {"show_id": "s115", "title": "Economic sea while", "release_year": 2000, "rating": "G"}, {"show_id": "s116", "title": "Know", "release_year": 2010, "rating": "NC-17"}, {"show_id": "s118", "title": "Drive fall front coach", "release_year": 2020, "rating": "TV-MA"}, {"show_id": "s119", "title": "Reality good south", "release_year": 2018, "rating": "G"}, {"show_id": "s121", "title": "Pick term technology", "release_year": 2018, "rating": "R"}, {"show_id": "s130", "title": "Stay up system", "release_year": 2015, "rating": "PG"}, {"show_id": "s131", "title": "Situation half executive", "release_year": 2021, "rating": "G"}, {"show_id": "s136", "title": "Often we fact term", "release_year": 2006, "rating": "PG"}, {"show_id": "s139", "title": "Everything figure reduce", "release_year": 2001, "rating": "PG-13"}, {"show_id": "s142", "title": "Away left we", "release_year": 1991, "rating": "PG"}, {"show_id": "s144", "title": "Wife school", "release_year": 2014, "rating": "NC-17"}, {"show_id": "s147", "title": "Onto system himself", "release_year": 1981, "rating": "PG"}, {"show_id": "s149", "title": "Sport on somebody rule", "release_year": 1997, "rating": "PG"}, {"show_id": "s150", "title": "Style message", "release_year": 1985, "rating": "G"}, {"show_id": "s153", "title": "Local interesting", "release_year": 2012, "rating": "R"}, {"show_id": "s159", "title": "Buy bar", "release_year": 1992, "rating": "PG"}, {"show_id": "s162", "title": "Nearly letter", "release_year": 2024, "rating": "NC-17"}, {"show_id": "s163", "title": "Pretty program", "release_year": 1988, "rating": "PG-13"}, {"show_id": "s167", "title": "Direction and lead send", "release_year": 2023, "rating": "TV-14"}, {"show_id": "s172", "title": "Less", "release_year": 2009, "rating": "PG"}, {"show_id": "s178", "title": "Law near", "release_year": 1985, "rating": "PG"}, {"show_id": "s179", "title": "Degree myself", "release_year": 2020, "rating": "G"}, {"show_id": "s181", "title": "Discussion beautiful story", "release_year": 1988, "rating": "R"}, {"show_id": "s183", "title": "Billion describe soldier", "release_year": 1999, "rating": "R"}, {"show_id": "s186", "title": "Society world blue", "release_year": 2014, "rating": "PG-13"}, {"show_id": "s187", "title": "Follow today", "release_year": 2010, "rating": "TV-MA"}, {"show_id": "s188", "title": "Administration condition", "release_year": 2021, "rating": "R"}, {"show_id": "s190", "title": "Hospital", "release_year": 1993, "rating": "NC-17"}, {"show_id": "s193", "title": "Word before", "release_year": 2023, "rating": "NC-17"}, {"show_id": "s196", "title": "Career scientist note", "release_year": 1987, "rating": "G"}, {"show_id": "s197", "title": "Put entire once", "release_year": 1980, "rating": "G"}, {"show_id": "s199", "title": "Sister shoulder", "release_year": 1999, "rating": "PG"}, {"show_id": "s200", "title": "Worry", "release_year": 1995, "rating": "TV-14"}, {"show_id": "s202", "title": "But according day focus", "release_year": 2001, "rating": "PG"}, {"show_id": "s203", "title": "Where exactly good", "release_year": 2004, "rating": "TV-MA"}, {"show_id": "s204", "title": "Medical main", "release_year": 2014, "rating": "TV-14"}, {"show_id": "s207", "title": "Politics financial", "release_year": 2011, "rating": "TV-MA"}, {"show_id": "s208", "title": "Away character", "release_year": 2019, "rating": "R"}, {"show_id": "s211", "title": "Difference glass", "release_year": 2013, "rating": "G"}, {"show_id": "s213", "title": "Environment dream everybody", "release_year": 2021, "rating": "TV-14"}, {"show_id": "s214", "title": "Positive plant", "release_year": 2013, "rating": "G"}, {"show_id": "s216", "title": "Receive support down trip", "release_year": 1996, "rating": "PG"}, {"show_id": "s217", "title": "Executive these", "release_year": 2009, "rating": "R"}, {"show_id": "s221", "title": "Add standard miss", "release_year": 2010, "rating": "TV-14"}, {"show_id": "s222", "title": "Surface ball", "release_year": 2001, "rating": "PG-13"}, {"show_id": "s223", "title": "Indicate report modern", "release_year": 1996, "rating": "G"}, {"show_id": "s225", "title": "Themselves answer offer", "release_year": 2016, "rating": "TV-MA"}, {"show_id": "s227", "title": "Pressure might action", "release_year": 1991, "rating": "NC-17"}, {"show_id": "s228", "title": "Walk thus sing", "release_year": 2021, "rating": "PG"}, {"show_id": "s231", "title": "Hit draw magazine", "release_year": 2005, "rating": "NC-17"}, {"show_id": "s234", "title": "Stay career", "release_year": 2013, "rating": "NC-17"}, {"show_id": "s235", "title": "Beyond hair", "release_year": 2013, "rating": "NC-17"}, {"show_id": "s238", "title": "Official cost task", "release_year": 1989, "rating": "TV-14"}, {"show_id": "s239", "title": "Long subject family", "release_year": 2018, "rating": "TV-14"}, {"show_id": "s240", "title": "Top size", "release_year": 2020, "rating": "R"}, {"show_id": "s241", "title": "Allow special", "release_year": 1994, "rating": "TV-MA"}, {"show_id": "s244", "title": "Effort decision", "release_year": 2005, "rating": "G"}, {"show_id": "s245", "title": "Beautiful", "release_year": 1997, "rating": "NC-17"}, {"show_id": "s246", "title": "Government perhaps say share", "release_year": 2011, "rating": "NC-17"}, {"show_id": "s248", "title": "Word interview", "release_year": 1986, "rating": "G"}, {"show_id": "s249", "title": "Past type lay", "release_year": 2015, "rating": "TV-14"}, {"show_id": "s251", "title": "Than central", "release_year": 1997, "rating": "PG"}, {"show_id": "s253", "title": "Child radio", "release_year": 2002, "rating": "TV-MA"}, {"show_id": "s255", "title": "Policy the", "release_year": 1991, "rating": "NC-17"}, {"show_id": "s256", "title": "Young may movement", "release_year": 1987, "rating": "PG"}, {"show_id": "s258", "title": "Leg finish", "release_year": 2011, "rating": "TV-MA"}, {"show_id": "s260", "title": "Compare", "release_year": 2021, "rating": "TV-14"}, {"show_id": "s262", "title": "Discover safe along", "release_year": 1987, "rating": "PG-13"}, {"show_id": "s265", "title": "Race through", "release_year": 1983, "rating": "PG"}, {"show_id": "s266", "title": "Wife", "release_year": 2019, "rating": "R"}, {"show_id": "s267", "title": "Economy admit", "release_year": 2006, "rating": "TV-14"}, {"show_id": "s269", "title": "Page budget", "release_year": 1997, "rating": "PG-13"}, {"show_id": "s270", "title": "Four policy", "release_year": 1994, "rating": "R"}, {"show_id": "s272", "title": "Same remember despite for", "release_year": 2007, "rating": "PG"}, {"show_id": "s273", "title": "Beat nothing", "release_year": 2000, "rating": "G"}, {"show_id": "s275", "title": "Indeed ball charge", "release_year": 2019, "rating": "R"}, {"show_id": "s279", "title": "Whom", "release_year": 2023, "rating": "R"}, {"show_id": "s280", "title": "Sister science", "release_year": 1980, "rating": "TV-14"}, {"show_id": "s281", "title": "Fear order field", "release_year": 2021, "rating": "PG"}, {"show_id": "s283", "title": "Compare although accept", "release_year": 2017, "rating": "G"}, {"show_id": "s284", "title": "Artist clear benefit behind", "release_year": 2002, "rating": "PG-13"}, {"show_id": "s285", "title": "Unit", "release_year": 1982, "rating": "R"}, {"show_id": "s286", "title": "Treat another", "release_year": 2018, "rating": "R"}, {"show_id": "s287", "title": "Those apply step", "release_year": 1982, "rating": "TV-MA"}, {"show_id": "s288", "title": "Election", "release_year": 2018, "rating": "TV-14"}, {"show_id": "s289", "title": "Yourself", "release_year": 2003, "rating": "TV-14"}, {"show_id": "s290", "title": "Sit", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s291", "title": "Tv", "release_year": 1981, "rating": "TV-MA"}, {"show_id": "s292", "title": "Affect", "release_year": 1998, "rating": "PG"}, {"show_id": "s293", "title": "Hundred", "release_year": 2018, "rating": "TV-MA"}, {"show_id": "s294", "title": "Somebody", "release_year": 2013, "rating": "TV-14"}, {"show_id": "s295", "title": "Maintain", "release_year": 1997, "rating": "TV-14"}, {"show_id": "s296", "title": "Trial", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s297", "title": "Wear", "release_year": 2017, "rating": "PG-13"}, {"show_id": "s298", "title": "Himself", "release_year": 1988, "rating": "TV-MA"}, {"show_id": "s299", "title": "Friend", "release_year": 1998, "rating": "TV-14"}, {"show_id": "s300", "title": "Institution", "release_year": 1993, "rating": "TV-MA"}, {"show_id": "s301", "title": "Mention", "release_year": 2014, "rating": "TV-MA"}, {"show_id": "s302", "title": "Tv", "release_year": 1998, "rating": "TV-14"}, {"show_id": "s303", "title": "Wide", "release_year": 1988, "rating": "TV-14"}, {"show_id": "s304", "title": "Attack", "release_year": 2003, "rating": "TV-14"}, {"show_id": "s305", "title": "Trouble", "release_year": 2002, "rating": "TV-MA"}, {"show_id": "s306", "title": "Which", "release_year": 2013, "rating": "TV-MA"}, {"show_id": "s307", "title": "Lay", "release_year": 2003, "rating": "TV-14"}, {"show_id": "s308", "title": "Including", "release_year": 2006, "rating": "TV-14"}, {"show_id": "s309", "title": "Throughout", "release_year": 2018, "rating": "TV-14"}, {"show_id": "s310", "title": "Yes", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s311", "title": "Mention", "release_year": 2010, "rating": "TV-14"}, {"show_id": "s312", "title": "Resource", "release_year": 2006, "rating": "TV-14"}, {"show_id": "s313", "title": "Including", "release_year": 2018, "rating": "TV-14"}, {"show_id": "s314", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s315", "title": "Hundred", "release_year": 2011, "rating": "TV-14"}, {"show_id": "s316", "title": "Tv", "release_year": 2012, "rating": "TV-14"}, {"show_id": "s317", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s318", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s319", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s320", "title": "Tv", "release_year": 2010, "rating": "TV-14"}, {"show_id": "s321", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s322", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s323", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s324", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s325", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s326", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s327", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s328", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s329", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s330", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s331", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s332", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s333", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s334", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s335", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s336", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s337", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s338", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s339", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s340", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s341", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s342", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s343", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s344", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s345", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s346", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s347", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s348", "title": "Tv", "release_year": 2008, "rating": "TV-14"}, {"show_id": "s349", "title": "Tv", "release_year": 2009, "rating": "TV-14"}, {"show_id": "s350", "title": "Tv", "release_year": 2008, "rating": "TV-14"}];
+
+  // ========= APP STATE =========
+  let user = null;
+  let purchases = [];
+  let filteredMovies = [...MOVIES];
+  let filteredPurchases = [...purchases];
+
+  // ========= DOM ELEMENTS =========
+  const loginScreen = document.getElementById('login-screen');
+  const app = document.getElementById('app');
+  const loginBtn = document.getElementById('loginBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const emailInput = document.getElementById('emailInput');
+  const passwordInput = document.getElementById('passwordInput');
+  const userEmail = document.getElementById('userEmail');
+  const userAvatar = document.getElementById('userAvatar');
+  const movieGrid = document.getElementById('movieGrid');
+  const purchaseGrid = document.getElementById('purchaseGrid');
+  const purchaseCount = document.getElementById('purchaseCount');
+  const searchInput = document.getElementById('searchInput');
+  const yearFilter = document.getElementById('yearFilter');
+  const ratingFilter = document.getElementById('ratingFilter');
+  const sortFilter = document.getElementById('sortFilter');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const navMenu = document.getElementById('navMenu');
+
+  // ========= UTILITY FUNCTIONS =========
+  const getInitials = (email) => {
+    return email.substring(0, 2).toUpperCase();
+  };
+
+  const getRandomColor = () => {
+    const colors = ['#8b5cf6', '#ec4899', '#facc15', '#3b82f6', '#10b981'];
+    return colors[Math.floor(Math.random() * colors.length)];
+  };
+
+  // ========= LOGIN/LOGOUT =========
+  loginBtn.addEventListener('click', () => {
+    const email = emailInput.value;
+    const password = passwordInput.value;
+    
+    if (email && password) {
+      user = { email };
+      userEmail.textContent = email;
+      userAvatar.textContent = getInitials(email);
+      userAvatar.style.backgroundColor = getRandomColor();
+      
+      loginScreen.style.display = 'none';
+      app.style.display = 'block';
+      
+      renderMovies();
+    } else {
+      alert('Please enter email and password');
+    }
+  });
+
+  logoutBtn.addEventListener('click', () => {
+    user = null;
+    purchases = [];
+    loginScreen.style.display = 'flex';
+    app.style.display = 'none';
+    emailInput.value = '';
+    passwordInput.value = '';
+  });
+
+  // ========= RENDER FUNCTIONS =========
+  function renderMovies() {
+    movieGrid.innerHTML = '';
+    
+    filteredMovies.forEach(movie => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="poster" style="background:linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.4)), ${getRandomColor()}">
+          <i class="fas fa-film"></i>
+        </div>
+        <div class="content">
+          <div class="title">${movie.title}</div>
+          <div class="meta">${movie.release_year} • ${movie.rating}</div>
+          <div class="actions">
+            <a href="#" class="buy-btn" data-id="${movie.show_id}">Buy Now</a>
+          </div>
+        </div>
+      `;
+      movieGrid.appendChild(card);
+    });
+    
+    // Add event listeners to buy buttons
+    document.querySelectorAll('.buy-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const movieId = btn.getAttribute('data-id');
+        const movie = MOVIES.find(m => m.show_id === movieId);
+        
+        if (!purchases.some(p => p.show_id === movieId)) {
+          purchases.push(movie);
+          purchaseCount.textContent = purchases.length;
+          filteredPurchases = [...purchases];
+          renderPurchases();
+          alert(`You've purchased "${movie.title}"!`);
+        } else {
+          alert(`You already own "${movie.title}"!`);
+        }
+      });
+    });
+  }
+
+  function renderPurchases() {
+    purchaseGrid.innerHTML = '';
+    
+    if (filteredPurchases.length === 0) {
+      purchaseGrid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px;">No purchases yet. Start building your collection!</p>';
+      return;
+    }
+    
+    filteredPurchases.forEach(movie => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="poster" style="background:linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.4)), ${getRandomColor()}">
+          <i class="fas fa-film"></i>
+        </div>
+        <div class="content">
+          <div class="title">${movie.title}</div>
+          <div class="meta">${movie.release_year} • ${movie.rating}</div>
+          <div class="actions">
+            <a href="#" style="background:#10b981;">Watch Now</a>
+          </div>
+        </div>
+      `;
+      purchaseGrid.appendChild(card);
+    });
+  }
+
+  // ========= FILTERS AND SEARCH =========
+  function applyFilters() {
+    const searchTerm = searchInput.value.toLowerCase();
+    const yearValue = yearFilter.value;
+    const ratingValue = ratingFilter.value;
+    const sortValue = sortFilter.value;
+    
+    // Filter movies
+    filteredMovies = MOVIES.filter(movie => {
+      const matchesSearch = movie.title.toLowerCase().includes(searchTerm);
+      const matchesYear = !yearValue || movie.release_year == yearValue;
+      const matchesRating = !ratingValue || movie.rating === ratingValue;
+      
+      return matchesSearch && matchesYear && matchesRating;
+    });
+    
+    // Sort movies
+    filteredMovies.sort((a, b) => {
+      switch(sortValue) {
+        case 'title':
+          return a.title.localeCompare(b.title);
+        case 'title-desc':
+          return b.title.localeCompare(a.title);
+        case 'year':
+          return a.release_year - b.release_year;
+        case 'year-desc':
+          return b.release_year - a.release_year;
+        default:
+          return 0;
+      }
+    });
+    
+    renderMovies();
+  }
+
+  // ========= EVENT LISTENERS =========
+  searchInput.addEventListener('input', applyFilters);
+  yearFilter.addEventListener('change', applyFilters);
+  ratingFilter.addEventListener('change', applyFilters);
+  sortFilter.addEventListener('change', applyFilters);
+
+  mobileMenuBtn.addEventListener('click', () => {
+    navMenu.classList.toggle('active');
+  });
+
+  // ========= INITIALIZATION =========
+  function init() {
+    // Populate year filter
+    const years = [...new Set(MOVIES.map(movie => movie.release_year))].sort((a, b) => b - a);
+    years.forEach(year => {
+      const option = document.createElement('option');
+      option.value = year;
+      option.textContent = year;
+      yearFilter.appendChild(option);
+    });
+    
+    // Demo login for testing
+    emailInput.value = 'demo@livas.com';
+    passwordInput.value = 'demo123';
+  }
+
+  init();
+</script>
+</body>
+</html>
